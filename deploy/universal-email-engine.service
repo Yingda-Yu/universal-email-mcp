@@ -1,0 +1,21 @@
+[Unit]
+Description=Universal Email Engine (enterprise email daemon)
+After=network.target
+
+[Service]
+Type=simple
+# EnvironmentFile points at a 0600 env file containing:
+#   EMAIL_MCP_CONFIG, EMAIL_MCP_DATA_DIR, EMAIL_ENABLE_SEND,
+#   EMAIL_ENGINE_HOST, EMAIL_ENGINE_PORT, EMAIL_ENGINE_API_TOKEN, ...
+EnvironmentFile=%h/.universal-email-mcp/engine.env
+WorkingDirectory=/opt/universal-email-mcp
+ExecStart=/usr/bin/node /opt/universal-email-mcp/dist/engine.js
+Restart=always
+RestartSec=5
+# Hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=%h/.universal-email-mcp
+
+[Install]
+WantedBy=default.target

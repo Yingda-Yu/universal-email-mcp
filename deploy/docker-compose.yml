@@ -1,0 +1,20 @@
+services:
+  email-engine:
+    build: .
+    container_name: universal-email-engine
+    restart: always
+    ports:
+      - "127.0.0.1:8787:8787"
+    environment:
+      EMAIL_ENABLE_SEND: "true"
+      EMAIL_ENGINE_API_TOKEN: ${EMAIL_ENGINE_API_TOKEN:?set EMAIL_ENGINE_API_TOKEN in .env}
+      EMAIL_ENGINE_SYNC_INTERVAL_SECONDS: "60"
+      EMAIL_ENGINE_REPORT_INTERVAL_SECONDS: "1800"
+    volumes:
+      - ./data:/data
+      - ./accounts.json:/data/accounts.json:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
