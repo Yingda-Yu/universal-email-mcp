@@ -49,6 +49,11 @@ jobs:
           RUN_ID: ${{ github.event.inputs.run_id }}
           API_TOKEN: ${{ secrets.EMAIL_ENGINE_API_TOKEN }}
           CONSOLE_SESSION_SECRET: ${{ secrets.CONSOLE_SESSION_SECRET }}
+          # V0.4.4: GitHub schedule ticks are heavily delayed, so send scripts
+          # drive /api/v1/cron/dispatch directly after job submission.
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          # Read-only Vercel project env inspection (names only, never values).
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           ACCOUNT_ID: jinhong-sales
           EMAIL_ADDR: jinhong.sales@spartina.tech
         run: node "scripts/v044/${{ github.event.inputs.script }}"

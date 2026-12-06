@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+*.log
+.env
+.env.*
+!.env.example
+.email-mcp/
+.universal-email-mcp/
+test/.tmp/
+*.tsbuildinfo
+.DS_Store
+api/serverless.cjs

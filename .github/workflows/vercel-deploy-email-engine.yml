@@ -443,9 +443,23 @@ jobs:
           }
           delete_env() {
             local key="$1"
-            curl -s -o /dev/null "https://api.vercel.com/v9/projects/${PROJECT_NAME}/env/${key}?${TEAM_QUERY}" \
-              -X DELETE -H "Authorization: Bearer ${VERCEL_TOKEN}" || true
-            echo "env ${key} removed (all targets)"
+            # V0.4.4 fix: DELETE /v9/projects/{id}/env/{id} requires the env
+            # ID, not the key — resolve all IDs for this key first (an upsert
+            # can leave several entries) and delete each one explicitly.
+            local ids
+            ids=$(curl -s --max-time 30 "https://api.vercel.com/v9/projects/${PROJECT_NAME}/env?${TEAM_QUERY}" \
+              -H "Authorization: Bearer ${VERCEL_TOKEN}" \
+              | python3 -c 'import json,sys; key=sys.argv[1]; print(" ".join(e["id"] for e in json.load(sys.stdin).get("envs",[]) if e.get("key")==key))' "$key")
+            if [ -n "$ids" ]; then
+              for id in $ids; do
+                code=$(curl -s -o /dev/null -w '%{http_code}' -X DELETE \
+                  "https://api.vercel.com/v9/projects/${PROJECT_NAME}/env/${id}?${TEAM_QUERY}" \
+                  -H "Authorization: Bearer ${VERCEL_TOKEN}")
+                echo "env ${key} id=${id} DELETE HTTP ${code}"
+              done
+            else
+              echo "env ${key} not present (nothing to delete)"
+            fi
           }
           get_code=$(curl -s -o /tmp/project.json -w '%{http_code}' --max-time 30 \
             "https://api.vercel.com/v9/projects/${PROJECT_NAME}?${TEAM_QUERY}" \
